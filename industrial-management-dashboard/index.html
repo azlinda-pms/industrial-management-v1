@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Industrial Management</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Dark Mode Variables ── */
+    :root {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface2: #f7f8fa;
+      --border: #e5e7eb;
+      --border2: #f0f2f5;
+      --text: #1f2328;
+      --muted: #57606a;
+      --faint: #adb5bd;
+      --accent: #1e3a5f;
+      --accent2: #2d5986;
+      --header-bg: #1e3a5f;
+      --header-text: #fff;
+      --input-bg: #fff;
+      --input-border: #d0d7de;
+    }
+    html.dark {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2128;
+      --border: #30363d;
+      --border2: #21262d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --faint: #484f58;
+      --accent: #1f6feb;
+      --accent2: #388bfd;
+      --header-bg: #010409;
+      --header-text: #e6edf3;
+      --input-bg: #161b22;
+      --input-border: #30363d;
+    }
+
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ── Top Nav ── */
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      gap: 12px;
+    }
+    header .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+    header .brand span {
+      font-weight: 400;
+      opacity: 0.75;
+      font-size: 13px;
+      margin-left: 8px;
+    }
+    header .user-badge {
+      background: #2d5986;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* ── Header Actions ── */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .dark-toggle {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .dark-toggle:hover { background: rgba(255,255,255,0.18); }
+    .print-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .print-btn:hover { background: rgba(255,255,255,0.18); }
+
+    /* ── Section Nav (jump links) ── */
+    .section-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 56px;
+      z-index: 90;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .section-nav::-webkit-scrollbar { display: none; }
+    .section-nav-inner {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 0 16px;
+      max-width: 900px;
+      margin: 0 auto;
+      white-space: nowrap;
+    }
+    .snav-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .snav-btn:hover { color: var(--text); border-bottom-color: var(--border); }
+    .snav-btn.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+
+    /* ── Main Layout ── */
+    main {
+      max-width: 900px;
+      margin: 28px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title svg {
+      flex-shrink: 0;
+    }
+
+    /* ── Feature 1: Course Overview ── */
+    .course-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .course-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e3a5f;
+    }
+    html.dark .course-name { color: #58a6ff; }
+    .course-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .badge {
+      background: #f0f4ff;
+      color: #3b6fd4;
+      border: 1px solid #c7d7f8;
+      border-radius: 20px;
+      padding: 2px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    html.dark .badge { background: #1c2744; color: #79b8ff; border-color: #2d4466; }
+    .badge.green  { background: #edfaf4; color: #1a7f4b; border-color: #b2e9cf; }
+    .badge.orange { background: #fff8ed; color: #c2680a; border-color: #fcd89a; }
+    .badge.red    { background: #fef2f2; color: #c0392b; border-color: #f9bdbd; }
+    html.dark .badge.green  { background: #0d2a1a; color: #3fb950; border-color: #1a4a2a; }
+    html.dark .badge.orange { background: #2a1e0d; color: #d29922; border-color: #4a360d; }
+
+    .course-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .stat-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .stat-box .label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    .stat-box .value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e3a5f;
+      margin-top: 2px;
+    }
+    html.dark .stat-box .value { color: #58a6ff; }
+    .stat-box .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      margin-top: 20px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-label strong { color: var(--text); }
+    .progress-bar-wrap {
+      background: var(--border);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+    .fill-green  { background: #22c55e; }
+    .fill-orange { background: #f59e0b; }
+    .fill-red    { background: #ef4444; }
+
+    .warning-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #c2680a;
+      background: #fff8ed;
+      border: 1px solid #fcd89a;
+      border-radius: 6px;
+      padding: 7px 12px;
+    }
+    html.dark .warning-note { background: #2a1e0d; border-color: #4a360d; color: #d29922; }
+
+    /* ── Attendance Trend Chart ── */
+    .att-trend-wrap {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border2);
+    }
+    .att-trend-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .att-chart-svg {
+      width: 100%;
+      overflow: visible;
+      display: block;
+    }
+    .att-bar-hadir { fill: #22c55e; }
+    .att-bar-hadir:hover { fill: #16a34a; }
+    .att-bar-absent { fill: #ef4444; opacity: 0.5; }
+    html.dark .att-bar-hadir { fill: #3fb950; }
+    html.dark .att-bar-absent { fill: #f85149; }
+    .att-chart-tick { font-size: 9px; fill: var(--muted, #57606a); font-family: -apple-system,"Segoe UI",system-ui,sans-serif; }
+    .att-chart-val  { font-size: 9px; fill: var(--muted, #57606a); font-family: -apple-system,"Segoe UI",system-ui,sans-serif; }
+    .att-min-line   { stroke: #ef4444; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .att-min-label  { font-size: 9px; fill: #ef4444; font-family: -apple-system,"Segoe UI",system-ui,sans-serif; }
+    .att-trend-legend {
+      display: flex;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .att-leg-item { display: flex; align-items: center; gap: 5px; }
+    .att-leg-dot  { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+    /* ── Feature 2: Assessment Tracker ── */
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .total-score {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e3a5f;
+    }
+    html.dark .total-score { color: #58a6ff; }
+    .total-score span {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    thead tr {
+      background: var(--surface2);
+      border-bottom: 2px solid var(--border);
+    }
+    thead th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border2);
+      transition: background 0.15s;
+    }
+    tbody tr:hover { background: var(--surface2); }
+    tbody tr:last-child { border-bottom: none; }
+    td {
+      padding: 11px 14px;
+      vertical-align: middle;
+    }
+    td.task-name { font-weight: 600; color: var(--text); }
+    td.weight    { color: var(--muted); }
+    td.due       { color: var(--muted); font-size: 13px; }
+    td.marks     { font-weight: 700; font-size: 15px; color: #1e3a5f; }
+    html.dark td.marks { color: #58a6ff; }
+    td.marks.pending { color: var(--faint); font-weight: 400; font-style: italic; }
+
+    .status-pill {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-submit  { background: #edfaf4; color: #1a7f4b; }
+    .pill-process { background: #eff6ff; color: #2563eb; }
+    .pill-pending { background: #f7f8fa;  color: #57606a; }
+
+    /* Total progress bar in feature 2 */
+    .score-progress {
+      margin-top: 18px;
+    }
+
+    /* ── Feature 3: Class Schedule ── */
+    .week-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .week-nav .week-label {
+      flex: 1;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #1e3a5f;
+    }
+    html.dark .week-nav .week-label { color: #58a6ff; }
+    .week-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .week-btn:hover { background: var(--border); }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .schedule-grid .day-col {
+      background: var(--surface2);
+      border-right: 1px solid var(--border);
+    }
+    .schedule-grid .slot-col {
+      display: flex;
+      flex-direction: column;
+    }
+    .day-cell {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .day-cell:last-child { border-bottom: none; }
+    .day-cell.today {
+      background: #1e3a5f;
+      color: #fff;
+    }
+    .day-cell .date-num {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .slot-row {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border2);
+      gap: 12px;
+    }
+    .slot-row:last-child { border-bottom: none; }
+    .slot-row.has-event { background: var(--surface2); }
+
+    .event-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+    .event-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-blue   { background: #3b82f6; }
+    .dot-green  { background: #22c55e; }
+    .dot-purple { background: #7c5cd8; }
+    .dot-orange { background: #f59e0b; }
+
+    .event-info .event-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f2328;
+    }
+    .event-info .event-time {
+      font-size: 11px;
+      color: #57606a;
+    }
+
+    .no-event {
+      font-size: 13px;
+      color: var(--faint);
+      font-style: italic;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .upcoming-list {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border2);
+    }
+    .upcoming-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .upcoming-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border2);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .upcoming-item:last-child { border-bottom: none; }
+    .upcoming-date {
+      background: #1e3a5f;
+      color: #fff;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      min-width: 72px;
+      text-align: center;
+    }
+    .upcoming-date.soon {
+      background: #ef4444;
+    }
+    .upcoming-date.near {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    /* Countdown chip */
+    .countdown-chip {
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 2px 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+      margin-left: auto;
+    }
+    .countdown-chip.today  { background: #fef2f2; color: #c0392b; border-color: #f9bdbd; }
+    .countdown-chip.soon   { background: #fff8ed; color: #c2680a; border-color: #fcd89a; }
+    .countdown-chip.passed { background: var(--surface2); color: var(--faint); text-decoration: line-through; }
+
+    /* ── Feature 4: Topic Modules ── */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .topic-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .topic-card.done   { border-left: 4px solid #22c55e; }
+    .topic-card.active { border-left: 4px solid #3b82f6; }
+    .topic-card.todo   { border-left: 4px solid var(--border); }
+
+    .topic-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .topic-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--faint);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+    .topic-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+    }
+    .topic-status {
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 2px 10px;
+      white-space: nowrap;
+    }
+    .ts-done   { background: #edfaf4; color: #1a7f4b; }
+    .ts-active { background: #eff6ff; color: #2563eb; }
+    .ts-todo   { background: var(--surface2); color: var(--muted); }
+    html.dark .ts-done   { background: #0d2a1a; color: #3fb950; }
+    html.dark .ts-active { background: #0d1f38; color: #79b8ff; }
+
+    .topic-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .topic-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .topic-mini-bar {
+      flex: 1;
+      max-width: 100px;
+      background: var(--border);
+      border-radius: 999px;
+      height: 5px;
+      overflow: hidden;
+      margin-left: 8px;
+    }
+    .topic-mini-fill { height: 100%; border-radius: 999px; }
+
+    .module-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .module-summary span { font-weight: 700; color: var(--text); }
+
+    /* ── Feature 5: Performance Chart ── */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+    }
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      height: 200px;
+      padding: 0 4px;
+      border-bottom: 2px solid var(--border);
+      border-left: 2px solid var(--border);
+      position: relative;
+    }
+    /* Y-axis grid lines */
+    .bar-chart::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to top,
+        transparent 0px,
+        transparent calc(25% - 1px),
+        var(--border2) calc(25% - 1px),
+        var(--border2) 25%
+      );
+      pointer-events: none;
+    }
+    .bar-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      min-width: 48px;
+      gap: 4px;
+      position: relative;
+      z-index: 1;
+    }
+    .bar-value {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e3a5f;
+    }
+    html.dark .bar-value { color: #58a6ff; }
+    .bar {
+      width: 100%;
+      max-width: 48px;
+      border-radius: 4px 4px 0 0;
+      transition: opacity 0.2s;
+    }
+    .bar:hover { opacity: 0.8; }
+    .bar-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 70px;
+    }
+    .bar-label strong {
+      display: block;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 11px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chart-legend .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .leg-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .y-axis {
+      position: absolute;
+      left: -38px;
+      top: 0;
+      bottom: 0;
+      width: 36px;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .y-tick {
+      font-size: 10px;
+      color: var(--faint);
+      text-align: right;
+      padding-right: 4px;
+    }
+
+    .chart-outer {
+      padding-left: 44px;
+      position: relative;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .stat-mini {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .stat-mini .sm-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e3a5f;
+    }
+    html.dark .stat-mini .sm-val { color: #58a6ff; }
+    .stat-mini .sm-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ── Feature 6: Activity Log ── */
+    .log-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .log-add-btn {
+      background: #1e3a5f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .log-add-btn:hover { background: #2d5986; }
+    .log-filter {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .filter-btn.active {
+      background: #1e3a5f;
+      color: #fff;
+      border-color: #1e3a5f;
+    }
+
+    .log-list { display: flex; flex-direction: column; gap: 0; }
+
+    .log-entry {
+      display: flex;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border2);
+      align-items: flex-start;
+    }
+    .log-entry:last-child { border-bottom: none; }
+
+    .log-timeline {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      width: 36px;
+    }
+    .log-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .log-icon.kuliah   { background: #eff6ff; }
+    .log-icon.amali    { background: #edfaf4; }
+    .log-icon.industri { background: #fff8ed; }
+    .log-icon.peribadi { background: #f5f0ff; }
+    html.dark .log-icon.kuliah   { background: #0d1f38; }
+    html.dark .log-icon.amali    { background: #0d2a1a; }
+    html.dark .log-icon.industri { background: #2a1e0d; }
+    html.dark .log-icon.peribadi { background: #1e1038; }
+    .log-line {
+      width: 2px;
+      flex: 1;
+      min-height: 20px;
+      background: var(--border2);
+      margin-top: 4px;
+    }
+
+    .log-body { flex: 1; min-width: 0; }
+    .log-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .log-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .log-date {
+      font-size: 11px;
+      color: var(--faint);
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+    .log-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      padding: 1px 8px;
+      margin-top: 4px;
+    }
+    .tag-kuliah   { background: #eff6ff; color: #2563eb; }
+    .tag-amali    { background: #edfaf4; color: #1a7f4b; }
+    .tag-industri { background: #fff8ed; color: #c2680a; }
+    .tag-peribadi { background: #f5f0ff; color: #7c5cd8; }
+    html.dark .tag-kuliah   { background: #0d1f38; color: #79b8ff; }
+    html.dark .tag-amali    { background: #0d2a1a; color: #3fb950; }
+    html.dark .tag-industri { background: #2a1e0d; color: #d29922; }
+    html.dark .tag-peribadi { background: #1e1038; color: #bc8cff; }
+
+    .log-refleksi {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      background: var(--surface2);
+      border-left: 3px solid var(--border);
+      border-radius: 0 6px 6px 0;
+      padding: 8px 12px;
+    }
+
+    .log-empty {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--faint);
+      font-size: 14px;
+    }
+
+    /* Add entry form (inline) */
+    .add-form {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .add-form.open { display: flex; }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-row.full { grid-template-columns: 1fr; }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-field label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--input-bg);
+    }
+    .form-field textarea { resize: vertical; min-height: 70px; }
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .btn-save {
+      background: #1e3a5f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-save:hover { background: #2d5986; }
+    .btn-cancel {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-cancel:hover { background: var(--surface2); }
+
+    /* ── Feature 7: Notifications ── */
+    .notif-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .notif-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .ntab {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .ntab.active { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+    .mark-all-btn {
+      font-size: 12px;
+      color: #3b6fd4;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      padding: 0;
+    }
+    .mark-all-btn:hover { text-decoration: underline; }
+
+    .notif-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      position: relative;
+      transition: background 0.15s;
+    }
+    .notif-item.unread {
+      background: #f0f4ff;
+      border-color: #c7d7f8;
+    }
+    html.dark .notif-item.unread { background: #0d1f38; border-color: #2d4466; }
+    .notif-item.unread::before {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: -1px;
+      bottom: -1px;
+      width: 4px;
+      border-radius: 8px 0 0 8px;
+      background: #3b82f6;
+    }
+    .notif-item.urgent.unread::before { background: #ef4444; }
+    .notif-item.urgent.unread {
+      background: #fff5f5;
+      border-color: #f9bdbd;
+    }
+    html.dark .notif-item.urgent.unread { background: #2a0d0d; border-color: #4a1a1a; }
+    .notif-item.warning.unread {
+      background: #fffbf0;
+      border-color: #fcd89a;
+    }
+    html.dark .notif-item.warning.unread { background: #2a1e0d; border-color: #4a360d; }
+    .notif-item.warning.unread::before { background: #f59e0b; }
+    .notif-item.success.unread {
+      background: #f0fdf4;
+      border-color: #b2e9cf;
+    }
+    html.dark .notif-item.success.unread { background: #0d2a1a; border-color: #1a4a2a; }
+    .notif-item.success.unread::before { background: #22c55e; }
+
+    .notif-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .ni-urgent  { background: #fef2f2; }
+    .ni-warning { background: #fff8ed; }
+    .ni-info    { background: #eff6ff; }
+    .ni-success { background: #edfaf4; }
+    html.dark .ni-urgent  { background: #2a0d0d; }
+    html.dark .ni-warning { background: #2a1e0d; }
+    html.dark .ni-info    { background: #0d1f38; }
+    html.dark .ni-success { background: #0d2a1a; }
+
+    .notif-content { flex: 1; min-width: 0; }
+    .notif-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .notif-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.5;
+    }
+    .notif-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+    .notif-time {
+      font-size: 11px;
+      color: var(--faint);
+    }
+    .notif-badge {
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 1px 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .nb-urgent  { background: #fef2f2; color: #c0392b; }
+    .nb-warning { background: #fff8ed; color: #c2680a; }
+    .nb-info    { background: #eff6ff; color: #2563eb; }
+    .nb-success { background: #edfaf4; color: #1a7f4b; }
+
+    .notif-dismiss {
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: var(--faint);
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .notif-dismiss:hover { color: var(--muted); }
+
+    .notif-empty {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--faint);
+      font-size: 14px;
+    }
+
+    .notif-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ef4444;
+      color: #fff;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      margin-left: 6px;
+    }
+
+    /* ── Print Styles ── */
+    @media print {
+      .section-nav, .header-actions, .week-btn, .log-toolbar,
+      .notif-dismiss, .mark-all-btn, .notif-tabs { display: none !important; }
+      header { position: relative; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .card { break-inside: avoid; box-shadow: none; }
+      body { background: #fff; }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      header { padding: 0 14px; gap: 8px; }
+      .brand span { display: none; }
+      .print-btn span { display: none; }
+      .dark-toggle span { display: none; }
+      .card  { padding: 16px; }
+      .course-name { font-size: 18px; }
+      thead th:nth-child(3), td:nth-child(3) { display: none; } /* hide Due column on mobile */
+      .schedule-grid { grid-template-columns: 60px 1fr; }
+      .day-cell { height: 56px; font-size: 10px; }
+      .slot-row { height: 56px; }
+      .topics-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="brand">
+    📐 Industrial Management Dashboard
+    <span>DJJ40442 · Kelas DMA4A · Sesi 1:2027/2028</span>
+  </div>
+  <div class="header-actions">
+    <button class="dark-toggle" id="darkToggle" onclick="toggleDark()">
+      <span id="darkIcon">🌙</span>
+      <span id="darkLabel">Gelap</span>
+    </button>
+    <button class="print-btn" onclick="window.print()">
+      🖨️ <span>Cetak</span>
+    </button>
+  </div>
+  <div class="user-badge">Pn. Azlinda · S1</div>
+</header>
+
+<!-- ── Section Navigation ── -->
+<nav class="section-nav" id="sectionNav">
+  <div class="section-nav-inner">
+    <a class="snav-btn active" href="#sec-ringkasan">📋 Ringkasan</a>
+    <a class="snav-btn" href="#sec-tugasan">✅ Tugasan</a>
+    <a class="snav-btn" href="#sec-jadual">📅 Jadual</a>
+    <a class="snav-btn" href="#sec-topik">📚 Topik</a>
+    <a class="snav-btn" href="#sec-prestasi">📈 Prestasi</a>
+    <a class="snav-btn" href="#sec-log">📝 Log</a>
+    <a class="snav-btn" href="#sec-notif">🔔 Notifikasi</a>
+    <a class="snav-btn" href="#sec-pelajar">👥 Pelajar</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════════════
+       FEATURE 1 — RINGKASAN KURSUS
+  ══════════════════════════════════════ -->
+  <div class="card" id="sec-ringkasan">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="14" height="14" rx="3" stroke="#57606a" stroke-width="1.5"/><path d="M4 5h8M4 8h5M4 11h6" stroke="#57606a" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Ringkasan Kursus
+    </div>
+
+    <div class="course-header">
+      <div>
+        <div class="course-name">Industrial Management</div>
+        <div class="course-meta">
+          <span class="badge">DJJ40442</span>
+          <span class="badge">Kelas DMA4A</span>
+          <span class="badge">Seksyen S1</span>
+          <span class="badge">Sesi 1:2027/2028</span>
+          <span class="badge green">Aktif ✓</span>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:13px;color:#57606a;">Pensyarah Kursus</div>
+        <div style="font-weight:700;color:#1e3a5f;font-size:15px;">Pn. Azlinda Binti Mohamad</div>
+        <div style="font-size:12px;color:#57606a;">Jabatan Kejuruteraan Mekanikal (JKM)</div>
+      </div>
+    </div>
+
+    <div class="course-stats">
+      <div class="stat-box">
+        <div class="label">Minggu Berjalan</div>
+        <div class="value">1</div>
+        <div class="sub">daripada 14 minggu</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Minggu Baki</div>
+        <div class="value">13</div>
+        <div class="sub">minggu lagi</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Kredit / Jam</div>
+        <div class="value">2</div>
+        <div class="sub">28 jam kuliah / sem</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Penilaian</div>
+        <div class="value" style="font-size:16px;padding-top:3px;">CA 100%</div>
+        <div class="sub">Tiada peperiksaan akhir</div>
+      </div>
+    </div>
+
+    <!-- Attendance Progress -->
+    <div class="progress-section">
+      <div class="progress-label">
+        <div><strong>Kehadiran</strong> — 0 / 0 sesi</div>
+        <div id="att-pct" style="font-weight:700;color:#57606a;">—</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill fill-green" style="width:0%;"></div>
+      </div>
+    </div>
+
+    <!-- Course Progress -->
+    <div class="progress-section" style="margin-top:14px;">
+      <div class="progress-label">
+        <div><strong>Progres Silibus</strong> — 0 / 6 topik</div>
+        <div style="font-weight:700;color:#57606a;">0%</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill fill-green" style="width:0%;"></div>
+      </div>
+    </div>
+
+    <!-- Attendance Trend Chart -->
+    <div class="att-trend-wrap">
+      <div class="att-trend-title">
+        <span>📊 Trend Kehadiran — Minggu 1 hingga 14</span>
+        <span style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;">Belum ada data · Sesi baharu</span>
+      </div>
+      <svg class="att-chart-svg" viewBox="0 0 660 110" preserveAspectRatio="xMidYMid meet" id="attSvg">
+        <!-- Grid lines -->
+        <line x1="40" y1="10" x2="650" y2="10" stroke="var(--border2,#f0f2f5)" stroke-width="1"/>
+        <line x1="40" y1="30" x2="650" y2="30" stroke="var(--border2,#f0f2f5)" stroke-width="1"/>
+        <line x1="40" y1="50" x2="650" y2="50" stroke="var(--border2,#f0f2f5)" stroke-width="1"/>
+        <line x1="40" y1="70" x2="650" y2="70" stroke="var(--border2,#f0f2f5)" stroke-width="1"/>
+        <!-- Y-axis labels -->
+        <text x="34" y="13"  text-anchor="end" class="att-chart-tick">3</text>
+        <text x="34" y="33"  text-anchor="end" class="att-chart-tick">2</text>
+        <text x="34" y="53"  text-anchor="end" class="att-chart-tick">1</text>
+        <text x="34" y="90"  text-anchor="end" class="att-chart-tick">0</text>
+        <!-- Baseline -->
+        <line x1="40" y1="90" x2="650" y2="90" stroke="var(--border,#e5e7eb)" stroke-width="1.5"/>
+        <!-- 80% minimum line -->
+        <line x1="40" y1="26" x2="650" y2="26" class="att-min-line"/>
+        <text x="652" y="29" class="att-min-label">80%</text>
+        <!-- M1–M14 placeholder bars (all 0 / tiada data) — bar width=28, gap=10, start x=46 -->
+        <rect x="46"  y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="60"  y="104" text-anchor="middle" class="att-chart-tick">M1</text>
+        <rect x="84"  y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="98"  y="104" text-anchor="middle" class="att-chart-tick">M2</text>
+        <rect x="122" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="136" y="104" text-anchor="middle" class="att-chart-tick">M3</text>
+        <rect x="160" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="174" y="104" text-anchor="middle" class="att-chart-tick">M4</text>
+        <rect x="198" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="212" y="104" text-anchor="middle" class="att-chart-tick">M5</text>
+        <rect x="236" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="250" y="104" text-anchor="middle" class="att-chart-tick">M6</text>
+        <rect x="274" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="288" y="104" text-anchor="middle" class="att-chart-tick">M7</text>
+        <rect x="312" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="326" y="104" text-anchor="middle" class="att-chart-tick">M8</text>
+        <rect x="350" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="364" y="104" text-anchor="middle" class="att-chart-tick">M9</text>
+        <rect x="388" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="402" y="104" text-anchor="middle" class="att-chart-tick">M10</text>
+        <rect x="426" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="440" y="104" text-anchor="middle" class="att-chart-tick">M11</text>
+        <rect x="464" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="478" y="104" text-anchor="middle" class="att-chart-tick">M12</text>
+        <rect x="502" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="516" y="104" text-anchor="middle" class="att-chart-tick">M13</text>
+        <rect x="540" y="90" width="28" height="0" rx="3" class="att-bar-hadir"/><text x="554" y="104" text-anchor="middle" class="att-chart-tick">M14</text>
+        <!-- Empty state label -->
+        <text x="345" y="55" text-anchor="middle" class="att-chart-tick" style="font-size:11px;font-style:italic;">Tiada data lagi — kemaskini setiap minggu</text>
+      </svg>
+      <div class="att-trend-legend">
+        <div class="att-leg-item"><div class="att-leg-dot" style="background:#22c55e;"></div> Hadir</div>
+        <div class="att-leg-item"><div class="att-leg-dot" style="background:#ef4444;opacity:0.5;"></div> Tidak Hadir</div>
+        <div class="att-leg-item" style="margin-left:4px;">
+          <svg width="20" height="8" viewBox="0 0 20 8"><line x1="0" y1="4" x2="20" y2="4" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 2"/></svg>
+          Had minimum 80%
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       FEATURE 2 — TUGASAN & PENILAIAN
+  ══════════════════════════════════════ -->
+  <div class="card" id="sec-tugasan">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2h10a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="#57606a" stroke-width="1.5"/><path d="M5 6l2 2 4-4" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10h4" stroke="#57606a" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Tugasan &amp; Penilaian
+    </div>
+
+    <div class="summary-row">
+      <div>
+        <div style="font-size:12px;color:#57606a;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Markah Terkumpul (CA)</div>
+        <div class="total-score">0 <span>/ 100 markah</span></div>
+      </div>
+      <span class="badge orange">Lulus Minimum: 50% · CA 100%</span>
+    </div>
+
+    <!-- Total Score Progress -->
+    <div class="progress-bar-wrap" style="height:12px;margin-bottom:20px;">
+      <div class="progress-bar-fill fill-green" style="width:0%;height:12px;"></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Komponen Penilaian</th>
+          <th>Wajaran</th>
+          <th>Topik</th>
+          <th>Markah</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="task-name">Quiz 1 — Industrial Mgmt &amp; Work System Design</td>
+          <td class="weight">10%</td>
+          <td class="due">Topik 1–2</td>
+          <td class="marks pending">—</td>
+          <td><span class="status-pill pill-pending">⏳ Belum</span></td>
+        </tr>
+        <tr>
+          <td class="task-name">Quiz 2 — Inventory Control &amp; Scheduling</td>
+          <td class="weight">10%</td>
+          <td class="due">Topik 4–5</td>
+          <td class="marks pending">—</td>
+          <td><span class="status-pill pill-pending">⏳ Belum</span></td>
+        </tr>
+        <tr>
+          <td class="task-name">Test 1 — Plant Location, Layout &amp; Line Balancing</td>
+          <td class="weight">25%</td>
+          <td class="due">Topik 3</td>
+          <td class="marks pending">—</td>
+          <td><span class="status-pill pill-pending">⏳ Belum</span></td>
+        </tr>
+        <tr>
+          <td class="task-name">Test 2 — Inventory, Scheduling &amp; Quality Mgmt</td>
+          <td class="weight">25%</td>
+          <td class="due">Topik 4–6</td>
+          <td class="marks pending">—</td>
+          <td><span class="status-pill pill-pending">⏳ Belum</span></td>
+        </tr>
+        <tr>
+          <td class="task-name">Presentation — Plant Location &amp; Layout</td>
+          <td class="weight">10%</td>
+          <td class="due">Topik 3</td>
+          <td class="marks pending">—</td>
+          <td><span class="status-pill pill-pending">⏳ Belum</span></td>
+        </tr>
+        <tr>
+          <td class="task-name">Case Study — Industrial Management Analysis</td>
+          <td class="weight">20%</td>
+          <td class="due">Topik 2,4,5</td>
+          <td class="marks pending">—</td>
+          <td><span class="status-pill pill-pending">⏳ Belum</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Breakdown legend -->
+    <div style="margin-top:18px;padding-top:16px;border-top:1px solid #f0f2f5;display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#57606a;">
+      <div>Markah diperoleh setakat ini: <strong style="color:#1f2328;">0 / 0</strong> (belum ada komponen dinilai)</div>
+      <div>Baki belum dinilai: <strong style="color:#1f2328;">100 markah</strong></div>
+      <div>Markah diperlukan untuk lulus: <strong style="color:#c2680a;">≥ 50 / 100</strong></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       FEATURE 3 — JADUAL KELAS
+  ══════════════════════════════════════ -->
+  <div class="card" id="sec-jadual">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="13" rx="2" stroke="#57606a" stroke-width="1.5"/><path d="M1 6h14" stroke="#57606a" stroke-width="1.5"/><path d="M5 1v2M11 1v2" stroke="#57606a" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Jadual Kelas — Minggu Ini
+    </div>
+
+    <!-- Week Navigation -->
+    <div class="week-nav">
+      <button class="week-btn">‹ Minggu Lalu</button>
+      <div class="week-label">Minggu 1 &nbsp;·&nbsp; Sesi 1:2027/2028</div>
+      <button class="week-btn">Minggu Depan ›</button>
+    </div>
+
+    <!-- Schedule Grid -->
+    <div class="schedule-grid">
+
+      <!-- DAY column -->
+      <div class="day-col">
+        <div class="day-cell today">
+          <div class="date-num">1</div>
+          <div>Isn</div>
+        </div>
+        <div class="day-cell">
+          <div class="date-num">2</div>
+          <div>Sel</div>
+        </div>
+        <div class="day-cell">
+          <div class="date-num">3</div>
+          <div>Rab</div>
+        </div>
+        <div class="day-cell">
+          <div class="date-num">4</div>
+          <div>Kha</div>
+        </div>
+        <div class="day-cell">
+          <div class="date-num">5</div>
+          <div>Jum</div>
+        </div>
+      </div>
+
+      <!-- SLOT column -->
+      <div class="slot-col">
+
+        <!-- Isnin -->
+        <div class="slot-row has-event">
+          <div class="event-block">
+            <div class="event-dot dot-blue"></div>
+            <div class="event-info">
+              <div class="event-name">Kuliah — Industrial Management</div>
+              <div class="event-time">8:00 – 10:00 pg &nbsp;·&nbsp; Blok A, Bilik A201</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selasa -->
+        <div class="slot-row">
+          <span class="no-event">Tiada kelas</span>
+        </div>
+
+        <!-- Rabu -->
+        <div class="slot-row has-event">
+          <div class="event-block">
+            <div class="event-dot dot-green"></div>
+            <div class="event-info">
+              <div class="event-name">Amali — Production Planning</div>
+              <div class="event-time">2:00 – 5:00 ptg &nbsp;·&nbsp; Makmal Automasi, Blok C</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Khamis -->
+        <div class="slot-row has-event">
+          <div class="event-block">
+            <div class="event-dot dot-purple"></div>
+            <div class="event-info">
+              <div class="event-name">Tutorial — Quality Control</div>
+              <div class="event-time">10:00 – 12:00 tgh &nbsp;·&nbsp; Blok A, Bilik A105</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Jumaat -->
+        <div class="slot-row has-event">
+          <div class="event-block">
+            <div class="event-dot dot-orange"></div>
+            <div class="event-info">
+              <div class="event-name">Kuiz 2 — Production Planning</div>
+              <div class="event-time">8:00 – 9:00 pg &nbsp;·&nbsp; Blok A, Bilik A201</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend-row">
+      <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;"></div> Kuliah</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#22c55e;"></div> Amali</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7c5cd8;"></div> Tutorial</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div> Kuiz / Ujian</div>
+    </div>
+
+    <!-- Upcoming Important Dates -->
+    <div class="upcoming-list">
+      <div class="upcoming-title">📌 Tarikh Penting — Akan Datang</div>
+
+      <div class="upcoming-item">
+        <div class="upcoming-date" style="background:#57606a;">TBD</div>
+        <div><strong>Quiz 1</strong> — Industrial Mgmt &amp; Work System Design</div>
+        <span class="countdown-chip" id="cd-kuiz2">Tarikh belum ditetapkan</span>
+      </div>
+
+      <div class="upcoming-item">
+        <div class="upcoming-date" style="background:#57606a;">TBD</div>
+        <div><strong>Test 1</strong> — Plant Location, Layout &amp; Line Balancing</div>
+        <span class="countdown-chip" id="cd-lawatan">Tarikh belum ditetapkan</span>
+      </div>
+
+      <div class="upcoming-item">
+        <div class="upcoming-date" style="background:#57606a;">TBD</div>
+        <div><strong>Presentation</strong> — Plant Location &amp; Layout</div>
+        <span class="countdown-chip" id="cd-test2">Tarikh belum ditetapkan</span>
+      </div>
+
+      <div class="upcoming-item">
+        <div class="upcoming-date" style="background:#57606a;">TBD</div>
+        <div><strong>Case Study</strong> — Industrial Management Analysis</div>
+        <span class="countdown-chip" id="cd-casestudy">Tarikh belum ditetapkan</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       FEATURE 4 — MODUL TOPIK
+  ══════════════════════════════════════ -->
+  <div class="card" id="sec-topik">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3h12M2 7h8M2 11h10" stroke="#57606a" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Modul &amp; Topik Pembelajaran
+    </div>
+
+    <div class="module-summary">
+      <div>✅ Selesai: <span>0 topik</span></div>
+      <div>🔄 Sedang dipelajari: <span>0 topik</span></div>
+      <div>⏳ Belum: <span>6 topik</span></div>
+      <div>Jumlah: <span>6 topik</span></div>
+    </div>
+
+    <!-- Progress bar overall -->
+    <div class="progress-bar-wrap" style="margin-bottom:20px;">
+      <div class="progress-bar-fill fill-green" style="width:0%;"></div>
+    </div>
+
+    <div class="topics-grid">
+
+      <div class="topic-card todo">
+        <div class="topic-header">
+          <div class="topic-num">Topik 1</div>
+          <span class="topic-status ts-todo">⏳ Belum</span>
+        </div>
+        <div class="topic-name">Industrial Management</div>
+        <div class="topic-desc">Konsep, perkembangan, perbezaan dengan production management, struktur organisasi, dan aplikasi industrial management.</div>
+        <div class="topic-footer">
+          <div>CLO1 · 3.5 SLT jam</div>
+          <div class="topic-mini-bar"><div class="topic-mini-fill fill-green" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <div class="topic-card todo">
+        <div class="topic-header">
+          <div class="topic-num">Topik 2</div>
+          <span class="topic-status ts-todo">⏳ Belum</span>
+        </div>
+        <div class="topic-name">Work System Design</div>
+        <div class="topic-desc">Rekabentuk kerja, kajian pergerakan (motion study), flow process chart, pengukuran kerja (work measurement), masa normal dan piawai.</div>
+        <div class="topic-footer">
+          <div>CLO2 · 4.5 SLT jam</div>
+          <div class="topic-mini-bar"><div class="topic-mini-fill fill-green" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <div class="topic-card todo">
+        <div class="topic-header">
+          <div class="topic-num">Topik 3</div>
+          <span class="topic-status ts-todo">⏳ Belum</span>
+        </div>
+        <div class="topic-name">Plant Location, Layout &amp; Line Balancing</div>
+        <div class="topic-desc">Lokasi loji, prinsip susun atur loji, jenis-jenis layout (proses, produk, selular), pemilihan proses, dan pengimbangan talian (line balancing).</div>
+        <div class="topic-footer">
+          <div>CLO2, CLO3 · 5 SLT jam</div>
+          <div class="topic-mini-bar"><div class="topic-mini-fill fill-green" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <div class="topic-card todo">
+        <div class="topic-header">
+          <div class="topic-num">Topik 4</div>
+          <span class="topic-status ts-todo">⏳ Belum</span>
+        </div>
+        <div class="topic-name">Inventory Control Management</div>
+        <div class="topic-desc">Kawalan inventori, kos inventori (holding, ordering, setup), model EOQ, EPQ, quantity discount, master scheduling, dan Material Requirement Planning (MRP).</div>
+        <div class="topic-footer">
+          <div>CLO2 · 8 SLT jam</div>
+          <div class="topic-mini-bar"><div class="topic-mini-fill fill-green" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <div class="topic-card todo">
+        <div class="topic-header">
+          <div class="topic-num">Topik 5</div>
+          <span class="topic-status ts-todo">⏳ Belum</span>
+        </div>
+        <div class="topic-name">Scheduling Management</div>
+        <div class="topic-desc">Konsep penjadualan, penjadualan sistem volum tinggi dan rendah, Gantt chart, kaedah Sequencing (FCFS, SPT, EDD, CR), dan Johnson's Rule.</div>
+        <div class="topic-footer">
+          <div>CLO2 · 4.75 SLT jam</div>
+          <div class="topic-mini-bar"><div class="topic-mini-fill fill-green" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <div class="topic-card todo">
+        <div class="topic-header">
+          <div class="topic-num">Topik 6</div>
+          <span class="topic-status ts-todo">⏳ Belum</span>
+        </div>
+        <div class="topic-name">Management of Quality</div>
+        <div class="topic-desc">Konsep TQM, pelaksanaan TQM, piawaian ISO 9000 dan ISO 14000, perbezaan TQM vs tradisional, dan pengurusan sumber manusia.</div>
+        <div class="topic-footer">
+          <div>CLO1 · 6 SLT jam</div>
+          <div class="topic-mini-bar"><div class="topic-mini-fill fill-green" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       FEATURE 5 — GRAF PRESTASI
+  ══════════════════════════════════════ -->
+  <div class="card" id="sec-prestasi">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 13l3-4 3 2 3-5 3 3" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Graf Prestasi Peribadi
+    </div>
+
+    <!-- Mini stat cards -->
+    <div class="stats-row">
+      <div class="stat-mini">
+        <div class="sm-val" style="color:#57606a;">—</div>
+        <div class="sm-lbl">Markah Purata (CA)</div>
+      </div>
+      <div class="stat-mini">
+        <div class="sm-val" style="color:#57606a;">—</div>
+        <div class="sm-lbl">Markah Tertinggi</div>
+      </div>
+      <div class="stat-mini">
+        <div class="sm-val" style="color:#57606a;">—</div>
+        <div class="sm-lbl">Markah Terendah</div>
+      </div>
+      <div class="stat-mini">
+        <div class="sm-val" style="color:#57606a;">0%</div>
+        <div class="sm-lbl">Jumlah Terkumpul</div>
+      </div>
+    </div>
+
+    <!-- Bar Chart -->
+    <div style="margin-top:24px;margin-bottom:8px;font-size:12px;font-weight:700;color:#57606a;text-transform:uppercase;letter-spacing:0.5px;">Markah Mengikut Komponen Penilaian</div>
+    <div class="chart-outer">
+      <!-- Y-axis labels -->
+      <div class="y-axis">
+        <div class="y-tick">0</div>
+        <div class="y-tick">25</div>
+        <div class="y-tick">50</div>
+        <div class="y-tick">75</div>
+        <div class="y-tick">100</div>
+      </div>
+      <div class="bar-chart">
+        <!-- All belum -->
+        <div class="bar-group">
+          <div class="bar-value" style="color:#adb5bd;">—</div>
+          <div class="bar" style="height:4px;background:#e5e7eb;"></div>
+          <div class="bar-label" style="color:#adb5bd;"><strong>Quiz 1</strong>Belum</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-value" style="color:#adb5bd;">—</div>
+          <div class="bar" style="height:4px;background:#e5e7eb;"></div>
+          <div class="bar-label" style="color:#adb5bd;"><strong>Quiz 2</strong>Belum</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-value" style="color:#adb5bd;">—</div>
+          <div class="bar" style="height:4px;background:#e5e7eb;"></div>
+          <div class="bar-label" style="color:#adb5bd;"><strong>Test 1</strong>Belum</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-value" style="color:#adb5bd;">—</div>
+          <div class="bar" style="height:4px;background:#e5e7eb;"></div>
+          <div class="bar-label" style="color:#adb5bd;"><strong>Test 2</strong>Belum</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-value" style="color:#adb5bd;">—</div>
+          <div class="bar" style="height:4px;background:#e5e7eb;"></div>
+          <div class="bar-label" style="color:#adb5bd;"><strong>Present.</strong>Belum</div>
+        </div>
+        <div class="bar-group">
+          <div class="bar-value" style="color:#adb5bd;">—</div>
+          <div class="bar" style="height:4px;background:#e5e7eb;"></div>
+          <div class="bar-label" style="color:#adb5bd;"><strong>Case Study</strong>Belum</div>
+        </div>
+        <!-- Lulus min line marker -->
+        <div style="position:absolute;left:0;right:0;bottom:50%;border-top:2px dashed #ef4444;z-index:2;"></div>
+      </div>
+    </div>
+
+    <!-- Minimum pass line note -->
+    <div style="margin-top:8px;font-size:11px;color:#ef4444;display:flex;align-items:center;gap:6px;">
+      <span style="display:inline-block;width:16px;border-top:2px dashed #ef4444;"></span>
+      Markah minimum lulus (50%)
+    </div>
+
+    <!-- Legend -->
+    <div class="chart-legend">
+      <div class="leg-item"><div class="leg-swatch" style="background:#3b82f6;"></div> Quiz (20%)</div>
+      <div class="leg-item"><div class="leg-swatch" style="background:#7c5cd8;"></div> Test (50%)</div>
+      <div class="leg-item"><div class="leg-swatch" style="background:#22c55e;"></div> Presentation (10%)</div>
+      <div class="leg-item"><div class="leg-swatch" style="background:#f59e0b;"></div> Case Study (20%)</div>
+      <div class="leg-item"><div class="leg-swatch" style="background:#e5e7eb;"></div> Belum dinilai</div>
+    </div>
+
+    <!-- Trend note -->
+    <div style="margin-top:18px;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--muted);">
+      📊 <strong>Sesi baharu bermula.</strong> Belum ada markah direkodkan. Graf akan dikemaskini apabila komponen penilaian mula dinilai.
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       FEATURE 6 — LOG AKTIVITI / DIARI
+  ══════════════════════════════════════ -->
+  <div class="card" id="sec-log">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2h10a1 1 0 011 1v11a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="#57606a" stroke-width="1.5"/><path d="M5 5h6M5 8h6M5 11h3" stroke="#57606a" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Log Aktiviti &amp; Diari Pembelajaran
+    </div>
+
+    <!-- Toolbar -->
+    <div class="log-toolbar">
+      <div class="log-filter">
+        <button class="filter-btn active" onclick="filterLog('semua',this)">Semua</button>
+        <button class="filter-btn" onclick="filterLog('kuliah',this)">📘 Kuliah</button>
+        <button class="filter-btn" onclick="filterLog('amali',this)">🔬 Amali</button>
+        <button class="filter-btn" onclick="filterLog('industri',this)">🏭 Industri</button>
+        <button class="filter-btn" onclick="filterLog('peribadi',this)">✏️ Peribadi</button>
+      </div>
+      <button class="log-add-btn" onclick="toggleForm()">+ Tambah Entri</button>
+    </div>
+
+    <!-- Add Entry Form -->
+    <div class="add-form" id="addForm">
+      <div class="form-row">
+        <div class="form-field">
+          <label>Tajuk Aktiviti</label>
+          <input type="text" id="f-title" placeholder="cth: Kuliah Lean Manufacturing" />
+        </div>
+        <div class="form-field">
+          <label>Tarikh</label>
+          <input type="date" id="f-date" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Jenis Aktiviti</label>
+          <select id="f-type">
+            <option value="kuliah">📘 Kuliah</option>
+            <option value="amali">🔬 Amali</option>
+            <option value="industri">🏭 Industri</option>
+            <option value="peribadi">✏️ Peribadi</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Tempoh</label>
+          <input type="text" id="f-dur" placeholder="cth: 2 jam" />
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-field">
+          <label>Refleksi / Nota</label>
+          <textarea id="f-note" placeholder="Tulis apa yang anda pelajari hari ini..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-cancel" onclick="toggleForm()">Batal</button>
+        <button class="btn-save" onclick="saveEntry()">Simpan Entri</button>
+      </div>
+    </div>
+
+    <!-- Log Entries List -->
+    <div class="log-list" id="logList">
+      <div class="log-empty">📝 Tiada entri lagi. Tekan "+ Tambah Entri" untuk mula merekod aktiviti pembelajaran.</div>
+    </div>
+
+    <!-- Summary footer -->
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #f0f2f5;display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#57606a;">
+      <div>Jumlah entri: <strong style="color:#1f2328;" id="totalEntries">0</strong></div>
+      <div>Kuliah: <strong style="color:#2563eb;" id="countKuliah">0</strong></div>
+      <div>Amali: <strong style="color:#1a7f4b;" id="countAmali">0</strong></div>
+      <div>Industri: <strong style="color:#c2680a;" id="countIndustri">0</strong></div>
+      <div>Peribadi: <strong style="color:#7c5cd8;" id="countPeribadi">0</strong></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       FEATURE 7 — NOTIFIKASI
+  ══════════════════════════════════════ -->
+  <div class="card" id="sec-notif">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 00-5 5v2l-1 2h12l-1-2V7a5 5 0 00-5-5z" stroke="#57606a" stroke-width="1.5"/><path d="M6.5 13a1.5 1.5 0 003 0" stroke="#57606a" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Notifikasi Penting
+      <span class="notif-count-badge" id="unreadBadge">1</span>
+    </div>
+
+    <!-- Tabs & Mark All -->
+    <div class="notif-header-row">
+      <div class="notif-tabs">
+        <button class="ntab active" onclick="switchTab('semua',this)">Semua</button>
+        <button class="ntab" onclick="switchTab('belum',this)">Belum Dibaca</button>
+        <button class="ntab" onclick="switchTab('baca',this)">Sudah Dibaca</button>
+      </div>
+      <button class="mark-all-btn" onclick="markAllRead()">✓ Tandakan semua dibaca</button>
+    </div>
+
+    <!-- Notifications rendered by JS -->
+    <div class="notif-list" id="notifList">
+      <!-- filled by renderNotifications() -->
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       FEATURE 8 — SENARAI PELAJAR
+  ══════════════════════════════════════ -->
+  <div class="card" id="sec-pelajar">
+    <div class="card-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.5" stroke="#57606a" stroke-width="1.5"/><path d="M1 13c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="#57606a" stroke-width="1.5" stroke-linecap="round"/><path d="M11 7l1.5 1.5L15 6" stroke="#57606a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Senarai Pelajar — DMA4A
+      <span style="margin-left:auto;font-size:12px;font-weight:400;color:#57606a;text-transform:none;letter-spacing:0;">23 pelajar</span>
+    </div>
+
+    <!-- Search box -->
+    <div style="margin-bottom:14px;">
+      <input type="text" id="pelajarSearch" oninput="filterPelajar()" placeholder="🔍  Cari nama atau nombor pendaftaran..." style="width:100%;border:1px solid #d0d7de;border-radius:6px;padding:8px 12px;font-size:13px;font-family:inherit;color:#1f2328;background:#fff;" />
+    </div>
+
+    <table id="pelajarTable">
+      <thead>
+        <tr>
+          <th>Bil.</th>
+          <th>No. Pendaftaran</th>
+          <th>Nama Pelajar</th>
+          <th>Kelas</th>
+          <th>Jabatan</th>
+        </tr>
+      </thead>
+      <tbody id="pelajarBody">
+        <tr><td>1</td><td>19DMA24F1006</td><td class="task-name">UMAR KHAIR BIN MOHD REDUAN</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>2</td><td>19DMA25F1001</td><td class="task-name">MUHAMMAD IRFAN BIN ISHAK</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>3</td><td>19DMA25F1002</td><td class="task-name">ABDULLAH FAHEEM BIN AHMAD DARUL AZHAR</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>4</td><td>19DMA25F1003</td><td class="task-name">MOHAMAD HAZIQ ADAM BIN ISMAIL</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>5</td><td>19DMA25F1004</td><td class="task-name">MUHAMMAD HARITH HILMI BIN MOHD ZAHARIMAN</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>6</td><td>19DMA25F1005</td><td class="task-name">MUHAMMAD FATHUL ISLAM BIN SAPUAN</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>7</td><td>19DMA25F1006</td><td class="task-name">NUR ANIS SOFIYA BINTI JIHADI</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>8</td><td>19DMA25F1007</td><td class="task-name">LUQMANUL HAKIM BIN YUSOF</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>9</td><td>19DMA25F1008</td><td class="task-name">ALIF DANIAL BIN MOHD HAFIDZ</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>10</td><td>19DMA25F1009</td><td class="task-name">MUHAMMAD HAKIMI SYAKIR BIN MOHD MARDHI</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>11</td><td>19DMA25F1010</td><td class="task-name">NOURUL AMEERA QISTINA WANDA BINTI AZUANAZAHARY</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>12</td><td>19DMA25F1012</td><td class="task-name">MUHAMMAD FARHRIS BIN ZURAIMI</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>13</td><td>19DMA25F1013</td><td class="task-name">SYADZWAN HADIF BIN ADZMAN</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>14</td><td>19DMA25F1015</td><td class="task-name">SUHAIREL DARWISY AMNI BIN SUZARIL IMRAN</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>15</td><td>19DMA25F1016</td><td class="task-name">AIMAN MUSTAQIM BIN ABU BAKAR</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>16</td><td>19DMA25F1017</td><td class="task-name">HARIZ FITRI BIN HAZIM</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>17</td><td>19DMA25F1018</td><td class="task-name">HEMALAN A/L KUMAR</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>18</td><td>19DMA25F1019</td><td class="task-name">MOHAMAD SALAHUDDIN BIN NOOR AZIZI</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>19</td><td>19DMA25F1020</td><td class="task-name">MUHAMMAD FARID BIN APENDI</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>20</td><td>19DMA25F1021</td><td class="task-name">MUHAMMAD NABIL BIN MOHD AMIR</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>21</td><td>19DMA25F1022</td><td class="task-name">MOHAMAD FAIZ AZWADI BIN NANI @ MOHAMED NANI</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>22</td><td>19DMA25F1025</td><td class="task-name">MUHAMMAD MUIZZ NAJMI BIN ABDUL RASHID SABRI</td><td>DMA4A</td><td>JKM</td></tr>
+        <tr><td>23</td><td>19DMA25F1026</td><td class="task-name">RAMZI NAJMUDDIN BIN ANUWAR</td><td>DMA4A</td><td>JKM</td></tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:14px;font-size:12px;color:#57606a;padding-top:12px;border-top:1px solid #f0f2f5;display:flex;gap:20px;flex-wrap:wrap;">
+      <div>Jumlah pelajar: <strong style="color:#1f2328;">23</strong></div>
+      <div>Kelas: <strong style="color:#1f2328;">DMA4A</strong></div>
+      <div>Jabatan: <strong style="color:#1f2328;">Kejuruteraan Mekanikal (JKM)</strong></div>
+      <div>Politeknik Muadzam Shah</div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // Filter senarai pelajar
+  function filterPelajar() {
+    const q = document.getElementById('pelajarSearch').value.toLowerCase();
+    document.querySelectorAll('#pelajarBody tr').forEach(tr => {
+      tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+</script>
+
+<script>
+  // Toggle add form
+  function toggleForm() {
+    const form = document.getElementById('addForm');
+    form.classList.toggle('open');
+    if (form.classList.contains('open')) {
+      document.getElementById('f-date').valueAsDate = new Date();
+    }
+  }
+
+  // Filter log entries
+  function filterLog(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.log-entry').forEach(entry => {
+      entry.style.display = (type === 'semua' || entry.dataset.type === type) ? 'flex' : 'none';
+    });
+  }
+
+  // Type icon & tag map
+  const typeMap = {
+    kuliah:   { icon: '📘', iconClass: 'kuliah',   tagClass: 'tag-kuliah',   label: 'Kuliah' },
+    amali:    { icon: '🔬', iconClass: 'amali',    tagClass: 'tag-amali',    label: 'Amali' },
+    industri: { icon: '🏭', iconClass: 'industri', tagClass: 'tag-industri', label: 'Industri' },
+    peribadi: { icon: '✏️', iconClass: 'peribadi', tagClass: 'tag-peribadi', label: 'Peribadi' },
+  };
+
+  // Format date to Malay
+  function formatDate(dateStr) {
+    const months = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogs','Sep','Okt','Nov','Dis'];
+    const d = new Date(dateStr);
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  // Save new entry
+  function saveEntry() {
+    const title = document.getElementById('f-title').value.trim();
+    const date  = document.getElementById('f-date').value;
+    const type  = document.getElementById('f-type').value;
+    const dur   = document.getElementById('f-dur').value.trim();
+    const note  = document.getElementById('f-note').value.trim();
+
+    if (!title || !date) { alert('Sila isi tajuk dan tarikh.'); return; }
+
+    const t = typeMap[type];
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.dataset.type = type;
+    entry.innerHTML = `
+      <div class="log-timeline">
+        <div class="log-icon ${t.iconClass}">${t.icon}</div>
+        <div class="log-line"></div>
+      </div>
+      <div class="log-body">
+        <div class="log-header">
+          <div class="log-title">${title}</div>
+          <div class="log-date">${formatDate(date)}</div>
+        </div>
+        <span class="log-tag ${t.tagClass}">${t.label}</span>
+        ${dur ? `<span style="font-size:11px;color:#adb5bd;">· ${dur}</span>` : ''}
+        ${note ? `<div class="log-refleksi">${note}</div>` : ''}
+      </div>`;
+
+    const list = document.getElementById('logList');
+    list.insertBefore(entry, list.firstChild);
+
+    updateCounts();
+    // reset form
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-date').value = '';
+    document.getElementById('f-dur').value = '';
+    document.getElementById('f-note').value = '';
+    toggleForm();
+  }
+
+  // Update summary counts
+  function updateCounts() {
+    const all = document.querySelectorAll('.log-entry');
+    document.getElementById('totalEntries').textContent = all.length;
+    ['kuliah','amali','industri','peribadi'].forEach(t => {
+      document.getElementById('count' + t.charAt(0).toUpperCase() + t.slice(1)).textContent =
+        document.querySelectorAll(`.log-entry[data-type="${t}"]`).length;
+    });
+  }
+</script>
+
+<script>
+  // ── Feature 7: Notifications ──
+  const notifications = [
+    {
+      id: 1, type: 'info', read: false,
+      icon: '🎓', iconClass: 'ni-info', badgeClass: 'nb-info', badgeLabel: 'Maklumat',
+      title: 'Selamat Datang — Sesi 1:2027/2028',
+      desc: 'Sesi pengajian baharu telah bermula. Dashboard telah ditetapkan semula untuk <strong>Sesi 1:2027/2028</strong>. Semua rekod sesi lepas telah diarkibkan.',
+      time: 'Hari ini',
+      category: 'am'
+    },
+  ];
+
+  let currentTab = 'semua';
+
+  function renderNotifications() {
+    const list = document.getElementById('notifList');
+    const unreadCount = notifications.filter(n => !n.read).length;
+    document.getElementById('unreadBadge').textContent = unreadCount;
+    document.getElementById('unreadBadge').style.display = unreadCount > 0 ? 'inline-flex' : 'none';
+
+    const filtered = notifications.filter(n => {
+      if (currentTab === 'belum') return !n.read;
+      if (currentTab === 'baca')  return n.read;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="notif-empty">🔔 Tiada notifikasi untuk ditunjukkan.</div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(n => `
+      <div class="notif-item ${n.type} ${n.read ? '' : 'unread'}" id="notif-${n.id}">
+        <div class="notif-icon-wrap ${n.iconClass}">${n.icon}</div>
+        <div class="notif-content">
+          <div class="notif-title">${n.title}</div>
+          <div class="notif-desc">${n.desc}</div>
+          <div class="notif-meta">
+            <span class="notif-time">🕐 ${n.time}</span>
+            <span class="notif-badge ${n.badgeClass}">${n.badgeLabel}</span>
+            ${!n.read ? `<button onclick="markRead(${n.id})" style="font-size:11px;color:#3b6fd4;background:none;border:none;cursor:pointer;font-weight:600;padding:0;">Tandakan dibaca</button>` : ''}
+          </div>
+        </div>
+        <button class="notif-dismiss" onclick="dismissNotif(${n.id})" title="Buang">×</button>
+      </div>
+    `).join('');
+  }
+
+  function switchTab(tab, btn) {
+    currentTab = tab;
+    document.querySelectorAll('.ntab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderNotifications();
+  }
+
+  function markRead(id) {
+    const n = notifications.find(n => n.id === id);
+    if (n) n.read = true;
+    renderNotifications();
+  }
+
+  function markAllRead() {
+    notifications.forEach(n => n.read = true);
+    renderNotifications();
+  }
+
+  function dismissNotif(id) {
+    const idx = notifications.findIndex(n => n.id === id);
+    if (idx > -1) notifications.splice(idx, 1);
+    renderNotifications();
+  }
+
+  // Init on load
+  document.addEventListener('DOMContentLoaded', renderNotifications);
+</script>
+
+<script>
+  // ── Dark Mode ──
+  function toggleDark() {
+    const isDark = document.documentElement.classList.toggle('dark');
+    document.getElementById('darkIcon').textContent  = isDark ? '☀️' : '🌙';
+    document.getElementById('darkLabel').textContent = isDark ? 'Cerah' : 'Gelap';
+    localStorage.setItem('dashboard-dark', isDark ? '1' : '');
+  }
+  // Restore preference on load
+  (function() {
+    if (localStorage.getItem('dashboard-dark')) {
+      document.documentElement.classList.add('dark');
+      document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('darkIcon').textContent  = '☀️';
+        document.getElementById('darkLabel').textContent = 'Cerah';
+      });
+    }
+  })();
+
+  // ── Countdown Chips ──
+  function updateCountdowns() {
+    const now   = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const events = [
+      { id: 'cd-kuiz2',     date: new Date(2026, 11, 1) },   // 1 Dis 2026
+      { id: 'cd-lawatan',   date: new Date(2026, 11, 15) },  // 15 Dis 2026
+      { id: 'cd-test2',     date: new Date(2026, 11, 15) },  // 15 Dis 2026
+      { id: 'cd-casestudy', date: new Date(2027, 0, 10) },   // 10 Jan 2027
+    ];
+
+    events.forEach(function(ev) {
+      const el = document.getElementById(ev.id);
+      if (!el) return;
+      const diff = Math.round((ev.date - today) / 86400000);
+      if (diff < 0) {
+        el.textContent = 'Sudah Lepas';
+        el.className = 'countdown-chip passed';
+      } else if (diff === 0) {
+        el.textContent = 'HARI INI';
+        el.className = 'countdown-chip today';
+      } else if (diff <= 7) {
+        el.textContent = diff + ' hari lagi';
+        el.className = 'countdown-chip today';
+      } else if (diff <= 30) {
+        el.textContent = diff + ' hari lagi';
+        el.className = 'countdown-chip soon';
+      } else {
+        el.textContent = diff + ' hari lagi';
+        el.className = 'countdown-chip';
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', updateCountdowns);
+
+  // ── Section Nav active highlight on scroll ──
+  document.addEventListener('DOMContentLoaded', function() {
+    const sections = ['sec-ringkasan','sec-tugasan','sec-jadual','sec-topik','sec-prestasi','sec-log','sec-notif','sec-pelajar'];
+    const navBtns  = document.querySelectorAll('.snav-btn');
+
+    function onScroll() {
+      const offset = 100; // header + nav height
+      let current = sections[0];
+      sections.forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= offset) current = id;
+      });
+      navBtns.forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('href') === '#' + current);
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Smooth scroll offset for sticky nav
+    document.querySelectorAll('.snav-btn').forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.getElementById(btn.getAttribute('href').slice(1));
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.scrollY - 100;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
